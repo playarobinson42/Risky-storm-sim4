@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Risky Storm Simulation</title>
+</head>
+<body>
+  <button onclick="runSimulation()">Run 100,000 Rounds</button>
+  <pre id="output"></pre>
+
+<script>
+function runSimulation() {
+  let totalBets = 0;
+  let totalPayout = 0;
+  let stormCount = 0;
+  let rounds = 100000;
+  let betAmount = 1;
+
+  for (let i = 0; i < rounds; i++) {
+    totalBets += betAmount;
+
+    let survived = true;
+    let ladderMultiplier = 1;
+
+    // Ladder with increasing reward
+    for (let step = 1; step <= 10; step++) {
+      let survivalChance = 0.92; // flat 92% survival per step
+
+      if (Math.random() > survivalChance) {
+        survived = false;
+        break;
+      }
+
+      ladderMultiplier += 0.2; // grows each step
+    }
+
+    if (!survived) continue;
+
+    // Pay ladder win
+    totalPayout += betAmount * ladderMultiplier;
+
+    // Random Storm Trigger (10% chance AFTER ladder win)
+    if (Math.random() < 0.10) {
+      stormCount++;
+
+      let crashMultiplier = generateCrashMultiplier();
+      let stormCashout = 5;
+
+      if (crashMultiplier >= stormCashout) {
+        totalPayout += betAmount * stormCashout;
+      }
+    }
+  }
+
+  let rtp = (totalPayout / totalBets) * 100;
+
+  document.getElementById("output").textContent =
+    "Rounds: " + rounds + "\n" +
+    "Storm Triggers: " + stormCount + "\n" +
+    "Total Bets: " + totalBets.toFixed(2) + "\n" +
+    "Total Payout: " + totalPayout.toFixed(2) + "\n" +
+    "RTP: " + rtp.toFixed(2) + "%";
+}
+
+function generateCrashMultiplier() {
+  const houseEdge = 0.04;
+  let r = Math.random();
+  return (1 - houseEdge) / (1 - r);
+}
+</script>
+</body>
+</html>
